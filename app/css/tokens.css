@@ -1,0 +1,47 @@
+/* Every colour, size and font in the window comes from here. See DESIGN.md. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+:root {
+  color-scheme: dark;
+  /* graphite, slightly warm */
+  --g0: #0f0e0d;
+  --g1: #171614;
+  --g2: #1f1d1b;
+  --g3: #282623;
+  --g4: #34312d;
+  --g5: #423e39;
+  --g6: #57524b;
+  /* ivory ink */
+  --i1: #ece7dc;
+  --i2: #b9b2a6;
+  --i3: #938c80;
+  --ink: #1a1815; /* writing on tape and on lit controls */
+  /* states */
+  --loop: #5fb0a4;
+  --rec: #ec5a48;
+  --solo: #f0c24b;
+  --mute: #84b4d8;
+  --ok: #8dbb6b;
+  --claude: #d97757;
+  --claude-soft: #d9775733;
+  /* type */
+  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --narrow: 88%;
+  --t-xs: 10px;
+  --t-s: 11px;
+  --t-m: 12px;
+  --t-l: 13px;
+  /* metrics */
+  --r: 3px;
+  --ctl: 24px;
+  --bar: 32px;
+  --row: 24px;
+  --strip: 76px;
+  --heads: 252px;
+  --shadow: 0 10px 34px #000a, 0 0 0 1px #000;
+}

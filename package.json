@@ -1,0 +1,17 @@
+{
+  "name": "claude-daw",
+  "version": "1.0.0",
+  "description": "A digital audio workstation where Claude makes beats and sound effects",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "bin": { "claude-daw": "server/cli.js", "claude-daw-mcp": "server/mcp.js" },
+  "scripts": {
+    "start": "node server/cli.js start",
+    "daw": "node server/cli.js",
+    "mcp": "node server/mcp.js",
+    "test": "node --test --test-concurrency=4 test/*.test.js",
+    "calibrate": "node tools/calibrate.mjs",
+    "build": "node tools/build.mjs"
+  }
+}

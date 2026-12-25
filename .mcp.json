@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "daw": {
+      "command": "node",
+      "args": ["server/mcp.js"]
+    }
+  }
+}
