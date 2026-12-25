@@ -453,6 +453,17 @@ test('hosted: ask Claude, it edits and listens, take it back', async (p) => {
   ok(!(await get(p, track('Bells'))), 'taken back');
 }, hosted);
 
+test('hosted: the Claude panel opens and the whole song stays in view', async (p) => {
+  await p.waitForSelector('.claude .c-try');
+  await p.waitForTimeout(150);
+  const [end, right] = await p.evaluate(() => {
+    const b = [...document.querySelectorAll('.lanes')][0].getBoundingClientRect();
+    const last = Math.max(...DAW.S.doc.tracks.flatMap((t) => t.regions.map((r) => r.start + r.len)));
+    return [b.left + last * DAW.S.zoom, document.querySelector('.t-scroll').getBoundingClientRect().right];
+  });
+  ok(end <= right + 1, `song ends at ${Math.round(end)}, the timeline at ${Math.round(right)}`);
+}, hosted);
+
 test('hosted: files are saved through the host page', async (p) => {
   await p.locator('.proj').click();
   await p.getByRole('menuitem', { name: 'Save project file' }).click();

@@ -142,6 +142,9 @@ fit();
 mq.addEventListener('change', fit);
 
 const host = window.claude?.use ? window.claude : null;
+const frame = () => new Promise((ok) => requestAnimationFrame(ok));
+/** Resolves once the last change is on screen. */
+const drawn = () => frame().then(frame);
 let opened = null;
 async function boot(kept) {
   const want = new URLSearchParams(location.search).get('demo');
@@ -155,20 +158,21 @@ async function boot(kept) {
   root.textContent = '';
   render(html`<${App} />`, root);
   locate(S.doc.loop.on ? S.doc.loop.start : 0);
-  requestAnimationFrame(() => requestAnimationFrame(zoomFit));
+  const fitted = drawn().then(() => (zoomFit(), S.zoom));
   // inside claude.ai the page can borrow Claude and save files
   if (host) {
     set({ claude: { ...S.claude, hosted: 'asking' } });
     setHost(host.use('downloads').catch(() => null));
-    host.use('sample').catch(() => null).then((s) => {
+    host.use('sample').catch(() => null).then(async (s) => {
       set({ claude: { ...S.claude, hosted: s ? 'yes' : 'no' } });
       if (!s) return;
       setSampler(s);
       if (S.phone || innerWidth <= 1300) return;
-      const { zoom } = S;
+      const zoom = await fitted;
       set({ panels: { ...S.panels, claude: true } });
       // the panel takes room from the timeline: keep the whole song in view, unless someone has zoomed already
-      requestAnimationFrame(() => requestAnimationFrame(() => S.zoom === zoom && zoomFit()));
+      await drawn();
+      if (S.zoom === zoom) zoomFit();
     });
   }
 }
