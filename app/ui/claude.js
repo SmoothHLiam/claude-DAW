@@ -74,13 +74,15 @@ export function ClaudePanel() {
 function Connect({ hosted }) {
   const [ok, set1] = useState(false);
   if (hosted) return html`<div class="c-con"><p>${hosted === 'asking' ? 'Connecting to Claude…' : 'Claude can\'t work from this view. Open the page on claude.ai while signed in, or run the DAW on your own computer with Claude Code.'}</p></div>`;
-  const cmdt = 'claude "Open the DAW project and make a beat"';
+  // on GitHub Pages the address says which repository this is
+  const owner = /^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1];
+  const name = location.pathname.split('/')[1];
+  const repo = owner && name && `https://github.com/${owner}/${name}`;
+  const cmdt = (repo ? `git clone ${repo}\ncd ${name}\n` : '') + 'claude "Open the DAW project and make a beat"';
   return html`<div class="c-con">
-    <p>This window isn't connected to Claude. From the project folder:</p>
-    <pre>npm start</pre>
-    <p>then, in another terminal there:</p>
+    <p>Everything else works here, but Claude needs the DAW on your own computer, with Claude Code and Node 20 or newer. ${repo ? html`Get <a href=${repo} target="_blank" rel="noopener">the code</a> and start Claude in it:` : 'From the project folder:'}</p>
     <pre>${cmdt}</pre>
-    <${Btn} onClick=${() => navigator.clipboard?.writeText(cmdt).then(() => set1(true)).catch(() => {})}>${ok ? 'Copied' : 'Copy command'}</${Btn}>
-    <p class="quiet">Claude Code finds the DAW's tools by itself, and this window follows along live.</p>
+    <${Btn} onClick=${() => navigator.clipboard?.writeText(cmdt).then(() => set1(true)).catch(() => {})}>${ok ? 'Copied' : repo ? 'Copy commands' : 'Copy command'}</${Btn}>
+    <p class="quiet">Claude Code finds the DAW's tools by itself. Open http://localhost:4848 to watch it work.</p>
   </div>`;
 }

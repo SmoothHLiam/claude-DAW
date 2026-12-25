@@ -55,6 +55,9 @@ server and the command line. `DESIGN.md` explains the look and the structure.
 
 Your projects are saved in `projects/`, exports in `renders/`.
 
+Every push to the default branch tests the code and publishes the window to GitHub Pages
+(`.github/workflows/pages.yml`). Turn it on once under Settings, Pages, Source: GitHub Actions.
+
 `npm run build` makes `dist/`, a version of the window for any static host. It runs without the local server and
 keeps your work in the browser. Published on claude.ai, its Claude panel uses the visitor's own Claude.
 

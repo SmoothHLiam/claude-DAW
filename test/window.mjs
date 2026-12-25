@@ -22,16 +22,18 @@ try {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = process.argv.includes('--dist');
 const only = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const BASE = dist ? '/claude-DAW/' : '/';
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' };
 const server = createServer((q, r) => {
   const path = new URL(q.url, 'http://x').pathname;
   if (!dist) return serveStatic(root, path, r);
-  const file = join(root, 'dist', path === '/' ? 'index.html' : path);
-  if (path.includes('..') || !existsSync(file)) return r.writeHead(404).end();
+  // GitHub Pages serves a project from a folder, so the build has to work from one
+  const file = join(root, 'dist', path === BASE ? 'index.html' : path.slice(BASE.length));
+  if (!path.startsWith(BASE) || path.includes('..') || !existsSync(file)) return r.writeHead(404).end();
   return r.writeHead(200, { 'content-type': TYPES[file.split('.').pop()] || 'text/plain' }).end(readFileSync(file));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const URL_ = `http://localhost:${server.address().port}/`;
+const URL_ = `http://localhost:${server.address().port}${BASE}`;
 
 // ---------------------------------------------------------------- helpers
 const TESTS = [];
