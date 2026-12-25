@@ -164,7 +164,11 @@ async function boot(kept) {
       set({ claude: { ...S.claude, hosted: s ? 'yes' : 'no' } });
       if (!s) return;
       setSampler(s);
-      if (!S.phone && innerWidth > 1300) set({ panels: { ...S.panels, claude: true } });
+      if (S.phone || innerWidth <= 1300) return;
+      const { zoom } = S;
+      set({ panels: { ...S.panels, claude: true } });
+      // the panel takes room from the timeline: keep the whole song in view, unless someone has zoomed already
+      requestAnimationFrame(() => requestAnimationFrame(() => S.zoom === zoom && zoomFit()));
     });
   }
 }
