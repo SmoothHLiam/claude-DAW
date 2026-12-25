@@ -3,13 +3,19 @@ import { toast } from '../store.js';
 import { zip } from '../../src/core/files.js';
 
 let host = null;
-export const saver = { ready: null };
-/** Inside Claude, files are saved through the page's downloads capability. */
-export function setHost(d) {
-  host = d;
+const NO = 'This view can\'t save files. Open the page on claude.ai in a browser to save.';
+/** Inside Claude, files are saved through the page's downloads capability. Takes the promise of it. */
+export function setHost(downloads) {
+  host = downloads;
 }
 export async function saveFile(name, blob) {
   if (host) {
+    // the host can take its time to say no
+    const h = await Promise.race([host, new Promise((ok) => setTimeout(ok, 4000))]);
+    if (!h) {
+      toast(NO);
+      return false;
+    }
     // the host accepts a fixed list of file types, and WAV and MIDI are not on it
     if (/\.(wav|midi?)$/i.test(name)) {
       const data = new Uint8Array(await blob.arrayBuffer());
@@ -17,11 +23,11 @@ export async function saveFile(name, blob) {
       name = name.replace(/\.\w+$/, '.zip');
     }
     try {
-      await host.save({ filename: name, data: blob });
+      await h.save({ filename: name, data: blob });
       toast(`Saved ${name}`);
       return true;
     } catch (e) {
-      toast(e.code === 'declined' ? 'Not saved.' : `Couldn't save: ${e.message || e.code}`);
+      toast({ declined: 'Not saved.', too_large: 'That file is too big to save here. Export a shorter range.', rate_limited: 'Another save is still open. Finish it, then try again.' }[e?.code] || NO);
       return false;
     }
   }

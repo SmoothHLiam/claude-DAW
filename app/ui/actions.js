@@ -242,14 +242,22 @@ export function previewLoop(l) {
 }
 
 // ---------------------------------------------------------------- drops
+/** Where something dropped at `beat` will start. A little left of a bar line still means that bar. */
+export function dropBeat(kind, beat) {
+  if (kind === 'sfx') {
+    const g = snapStep();
+    return g ? Math.max(0, Math.round(beat / g) * g) : beat;
+  }
+  const bar = barLen(S.doc);
+  return Math.floor(beat / bar + 0.2) * bar;
+}
 export async function dropOn({ item, files, track, beat }) {
   if (files?.length) {
     for (const f of files) await importFile(f, { track, beat });
     return;
   }
   if (!item) return;
-  const bar = barLen(S.doc);
-  const down = Math.floor(beat / bar + 1e-6) * bar;
+  const down = dropBeat(item.kind, beat);
   if (item.kind === 'loop') {
     const l = LOOPS[item.id];
     const ok = track?.inst && (l.type === 'drums') === (track.inst.type === 'drums');
@@ -257,7 +265,7 @@ export async function dropOn({ item, files, track, beat }) {
     if (r) set({ track: r.touched.find((x) => S.doc.tracks.some((t) => t.id === x)) || S.track });
   } else if (item.kind === 'effect') {
     if (track) addEffect(track.id, item.id);
-  } else if (item.kind === 'sfx') addSoundTrack(item.id, S.snap === 'off' ? beat : Math.round(beat / (snapStep() || 0.25)) * (snapStep() || 0.25));
+  } else if (item.kind === 'sfx') addSoundTrack(item.id, down);
   else if (track?.inst) {
     set({ track: track.id });
     useSound(item.id, track.id);

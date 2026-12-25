@@ -13,7 +13,7 @@ const VERB = {
   automate: 'Drew automation', design_sfx: 'Designed a sound', place_sfx: 'Placed a sound', listen: 'Listened', copy_bars: 'Copied a section', clear_bars: 'Cleared bars', edit_region: 'Changed a region', copy_region: 'Copied a region',
   remove_regions: 'Removed regions', remove_track: 'Removed a track', new_project: 'Started fresh', set_project: 'Set up the project', export_audio: 'Exported audio',
 };
-const short = (t) => t.replace(/^(Wrote|Added|Made|Now|Placed|New project|Updated)\s+/, '').replace(/\b[tr]\d+\b (on [tr]?\w+ )?/g, '').slice(0, 150);
+const short = (t) => t.replace(/^(Wrote|Added|Made|Now|Placed|New project|Updated)\s+/, '').replace(/\b[tr]\d+\b (on [tr]?\w+ )?/g, '').replace(/\(f\d+\)/g, '').slice(0, 150);
 
 export function ClaudePanel() {
   const c = use((s) => s.claude);
@@ -26,7 +26,9 @@ export function ClaudePanel() {
     log.current.scrollTop = 1e9;
   }, [c.log]);
   useEffect(() => {
-    if (!phone) box.current?.focus({ preventScroll: true });
+    // only when the person opened it: never take the keyboard away mid-edit
+    if (!phone && S.wantAsk) box.current?.focus({ preventScroll: true });
+    S.wantAsk = false;
   }, []);
   const go = (t = text) => {
     if (!t.trim() || c.busy) return;
@@ -48,7 +50,7 @@ export function ClaudePanel() {
     <div class="c-log" ref=${log} aria-live="polite">
       ${!c.log.length && html`<div class="c-hi">
         <p>Describe a beat or a sound. Claude writes it on the timeline as real tracks, notes and effects, checks the mix by measuring it, and you can change any of it by hand.</p>
-        ${can ? html`<div class="c-try">${(empty ? FRESH : [...MORE.slice(0, 3), FRESH[2]]).map((t) => html`<button type="button" onClick=${() => go(t)}>${t}</button>`)}</div>` : html`<${Connect} />`}
+        ${can ? html`<div class="c-try">${(empty ? FRESH : [...MORE.slice(0, 3), FRESH[2]]).map((t) => html`<button type="button" onClick=${() => go(t)}>${t}</button>`)}</div>` : html`<${Connect} hosted=${c.hosted} />`}
       </div>`}
       ${items.map((m) => {
         if (m.role === 'you') return html`<div key=${m.id} class="c-you">${m.text}</div>`;
@@ -69,8 +71,9 @@ export function ClaudePanel() {
   </aside>`;
 }
 
-function Connect() {
+function Connect({ hosted }) {
   const [ok, set1] = useState(false);
+  if (hosted) return html`<div class="c-con"><p>${hosted === 'asking' ? 'Connecting to Claude…' : 'Claude can\'t work from this view. Open the page on claude.ai while signed in, or run the DAW on your own computer with Claude Code.'}</p></div>`;
   const cmdt = 'claude "Open the DAW project and make a beat"';
   return html`<div class="c-con">
     <p>This window isn't connected to Claude. From the project folder:</p>

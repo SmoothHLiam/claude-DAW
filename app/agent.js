@@ -143,6 +143,7 @@ const TOOLS = [
 const ERR = {
   not_granted: 'Claude needs your permission to work on this page. Reload to be asked again.', sampling_disabled: 'Claude isn\'t available for this account.', rate_limited: 'Too many requests for now. Try again in a little while.',
   session_expired: 'Sign in to Claude again, then retry.', refused: 'Claude declined that request. Try asking for something else.', tools_unavailable: 'This app version can\'t let Claude edit the page yet. Try it in a browser.', upstream_error: 'The connection dropped. What was made so far is kept.',
+  prompt_too_large: 'This project is too big to send to Claude here. Ask from Claude Code instead.', empty_completion: 'Claude had no answer to that. Try asking in other words.',
 };
 
 export async function ask(text) {
@@ -158,7 +159,7 @@ export async function ask(text) {
     else if (mode === 'server') await askServer(text);
     else push({ role: 'note', text: 'Claude isn\'t connected to this window.' });
   } catch (e) {
-    if (e?.code !== 'cancelled' && e?.name !== 'AbortError') push({ role: 'note', bad: true, text: ERR[e?.code] || e?.message || 'Something went wrong.' });
+    if (e?.code !== 'cancelled' && e?.name !== 'AbortError') push({ role: 'note', bad: true, text: ERR[e?.code] || (e?.code ? 'Claude can\'t work from this view right now.' : e?.message) || 'Something went wrong.' });
     else push({ role: 'note', text: 'Stopped. What was made so far is kept.' });
   }
   const n = S.past.length - before;

@@ -163,8 +163,8 @@ export function Strip({ id, compact, rows }) {
   const label = t.inst ? (t.inst.type === 'drums' ? s?.name || 'Drums' : s?.name || INSTRUMENTS[t.inst.type].short) : t.kind === 'audio' ? 'Audio' : t.kind === 'bus' ? 'Bus' : 'Output';
   return html`<div class=${cx('strip', sel && !compact && 'sel', compact && 'compact', flash && 'flash', t.kind)} style=${{ '--tape': colorHex(t.color) }} onPointerDown=${() => !compact && S.track !== id && set({ track: id })} onContextMenu=${(e) => !compact && menuHere(e, t.kind === 'master' ? [] : trackMenu(t))}>
     ${t.inst
-      ? html`<button type="button" class="slot inst" data-tip=${`Open ${INSTRUMENTS[t.inst.type].name}`} onClick=${() => openWindow(id, 'inst')}><${Icon} name=${t.icon} size="12" /><span>${label}</span></button>`
-      : html`<div class="slot inst plain"><${Icon} name=${t.icon} size="12" /><span>${label}</span></div>`}
+      ? html`<button type="button" class="slot inst" data-tip=${`Open ${INSTRUMENTS[t.inst.type].name}`} onClick=${() => openWindow(id, 'inst')}>${compact && html`<${Icon} name=${t.icon} size="12" />`}<span>${label}</span></button>`
+      : html`<div class="slot inst plain">${compact && html`<${Icon} name=${t.icon} size="12" />`}<span>${label}</span></div>`}
     <${EqThumb} t=${t} />
     <${GrBar} id=${id} />
     <div class="slots" style=${{ height: n * 21 + 'px' }}>

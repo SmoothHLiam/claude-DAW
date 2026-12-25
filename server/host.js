@@ -94,7 +94,7 @@ export class Host {
     this.file = file;
     this.past = [];
     this.future = [];
-    this.emit('open', { project, client });
+    this.emit('project', { project, client });
     if (!file) this.saveSoon();
   }
 

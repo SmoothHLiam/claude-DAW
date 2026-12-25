@@ -10,7 +10,7 @@ import { TAPE, colorHex } from '../../src/core/palette.js';
 import { barLen, autoSpec, beatToBar, Edit } from '../../src/core/project.js';
 import { autoAt, songEnd } from '../../src/core/timing.js';
 import { deviceSpec, toNorm, fromNorm, formatValue } from '../../src/core/devices.js';
-import { trackMenu, regionMenu, dropOn, addTrackMenu } from './actions.js';
+import { trackMenu, regionMenu, dropOn, dropBeat, addTrackMenu } from './actions.js';
 import { reveal, zoomTo, zoomFit, setScroller, scrollerIs, heads, defaultKeys, splitAt } from './view.js';
 
 export const RULER = 46;
@@ -367,9 +367,11 @@ export function Tracks() {
     ro.observe(wrap.current);
     document.fonts?.ready.then(paint);
     let lastBeat = -1;
+    let lastZoom = 0;
     const stop = onFrame(() => {
       const b = beatNow();
-      if (b !== lastBeat && ph.current) {
+      if ((b !== lastBeat || S.zoom !== lastZoom) && ph.current) {
+        lastZoom = S.zoom;
         ph.current.style.transform = `translateX(${(Math.max(0, b) * S.zoom).toFixed(2)}px)`;
         if (S.follow && S.playing && !st.current.busy && b > lastBeat) {
           const sc = wrap.current;
@@ -750,7 +752,7 @@ export function Tracks() {
     e.dataTransfer.dropEffect = 'copy';
     const w = where(e);
     const d = S.dragging;
-    const next = { row: w.row, beat: snapDown(w.beat, d?.kind === 'sfx' ? snapStep() : barLen(S.doc)), len: d?.len || barLen(S.doc), whole: d && ['patch', 'kit', 'effect'].includes(d.kind) };
+    const next = { row: w.row, beat: dropBeat(d?.kind, w.beat), len: d?.len || barLen(S.doc), whole: d && ['patch', 'kit', 'effect'].includes(d.kind) };
     if (JSON.stringify(next) !== JSON.stringify(st.current.drop)) {
       st.current.drop = next;
       paint();

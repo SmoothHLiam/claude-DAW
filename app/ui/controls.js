@@ -214,7 +214,7 @@ export { VOL };
 
 // ---------------------------------------------------------------- buttons
 export const Btn = ({ icon, on, onClick, tip, cls, children, disabled, label, ...rest }) =>
-  html`<button type="button" class=${cx('btn', cls, on && 'on', !children && 'sq')} aria-pressed=${on === undefined ? undefined : !!on} aria-label=${label || (typeof tip === 'string' ? tip.split('|')[0] : undefined)} data-tip=${tip} disabled=${disabled} onClick=${onClick} ...${rest}>${icon && html`<${Icon} name=${icon} />`}${children}</button>`;
+  html`<button type="button" class=${cx('btn', cls, on && 'on', !children && 'sq')} aria-pressed=${on === undefined ? undefined : !!on} aria-label=${label || (!children && typeof tip === 'string' ? tip.split('|')[0] : undefined)} data-tip=${tip} disabled=${disabled} onClick=${onClick} ...${rest}>${icon && html`<${Icon} name=${icon} />`}${children}</button>`;
 
 export function Select({ value, options, onChange, cls, tip, label, format = String, align }) {
   const ref = useRef();

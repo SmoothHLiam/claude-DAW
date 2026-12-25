@@ -1,5 +1,5 @@
 import { html, render, useEffect } from './vendor/preact-htm.js';
-import { S, set, use, undo, redo, openDoc, togglePanel, toggleDrawer, edit, toast } from './store.js';
+import { S, set, use, undo, redo, openDoc, togglePanel, toggleDrawer, edit, toast, openClaude } from './store.js';
 import { A, toggle, play, stop, record, rewind, locate, setClick } from './audio.js';
 import { TopBar } from './ui/topbar.js';
 import { Browser } from './ui/browser.js';
@@ -16,7 +16,7 @@ import { MenuHost, TipHost, drag, cx } from './ui/controls.js';
 import { Icon } from './ui/icons.js';
 import { zoomFit, defaultKeys, splitAt, reveal } from './ui/view.js';
 import { copy, paste, duplicate, join, deleteRegions, loopToEnd, setRegions, saveProject, removeTrack, duplicateTrack } from './ui/actions.js';
-import { barLen } from '../src/core/project.js';
+import { barLen, loadProject } from '../src/core/project.js';
 import { buildDemo } from '../src/library/demos.js';
 import { connect, restore } from './link.js';
 import { setSampler } from './agent.js';
@@ -52,7 +52,7 @@ function PhoneBody() {
   return html`<main class="work phone">${v === 'tracks' && html`<div class="centre"><${Tracks} /></div>`}
     ${v === 'steps' && html`<div class="centre edit">${drums ? html`<${Steps} />` : html`<${Notes} />`}<${Rack} /></div>`}
     ${v === 'mixer' && html`<div class="centre"><${Mixer} /></div>`}${v === 'browser' && html`<${Browser} />`}${v === 'claude' && html`<${ClaudePanel} />`}</main>
-    <nav class="p-nav">${PHONE.map(([k, l, ic]) => html`<button type="button" class=${cx(v === k && 'on', k)} aria-current=${v === k ? 'page' : undefined} onClick=${() => set({ view: k })}><${Icon} name=${ic} size="18" />${l}</button>`)}<button type="button" onClick=${() => set({ keys: S.keys ? null : defaultKeys() })}><${Icon} name="keys" size="18" />Play</button></nav>`;
+    <nav class="p-nav">${PHONE.map(([k, l, ic]) => html`<button type="button" class=${cx(v === k && 'on', 'n-' + k)} aria-current=${v === k ? 'page' : undefined} onClick=${() => set({ view: k })}><${Icon} name=${ic} size="18" />${l}</button>`)}<button type="button" onClick=${() => set({ keys: S.keys ? null : defaultKeys() })}><${Icon} name="keys" size="18" />Play</button></nav>`;
 }
 
 function App() {
@@ -65,6 +65,10 @@ function App() {
 // ---------------------------------------------------------------- shortcuts
 const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && S.dialog && !['busy'].includes(S.dialog.kind)) {
+    set({ dialog: null });
+    return;
+  }
   if (typing(e) || S.dialog || S.menu) return;
   const mod = e.metaKey || e.ctrlKey;
   const k = e.key.toLowerCase();
@@ -107,7 +111,7 @@ addEventListener('keydown', (e) => {
   const map = {
     enter: () => rewind(), r: record, c: () => edit('loop', (ed) => { ed.p.loop = { ...ed.p.loop, on: !ed.p.loop.on }; }), k: () => setClick(!S.click),
     x: () => toggleDrawer('mixer'), p: () => toggleDrawer('notes'), e: () => toggleDrawer('steps'), b: () => toggleDrawer('sound'), y: () => togglePanel('browser'), i: () => togglePanel('inspector'),
-    '/': () => { if (S.phone) set({ view: 'claude' }); else if (!S.panels.claude) togglePanel('claude'); requestAnimationFrame(() => document.getElementById('ask')?.focus()); },
+    '/': () => { if (S.phone) set({ view: 'claude' }); else openClaude(); requestAnimationFrame(() => document.getElementById('ask')?.focus()); },
     a: () => set({ autoView: !S.autoView }), z: zoomFit, 1: () => set({ tool: 'pointer' }), 2: () => set({ tool: 'pencil' }), 3: () => set({ tool: 'cut' }), '?': () => set({ dialog: { kind: 'help' } }),
     m: () => (e.shiftKey && S.regions.length ? setRegions('mute region', (r) => ({ mute: !r.mute })) : flip('mute')), s: () => flip('solo'), l: () => S.regions.forEach(loopToEnd),
     ',': () => { locate(Math.max(0, (Math.ceil(A.pos / bar - 1e-6) - 1) * bar)); reveal(A.pos); }, '.': () => { locate((Math.floor(A.pos / bar + 1e-6) + 1) * bar); reveal(A.pos); },
@@ -137,27 +141,35 @@ const fit = () => {
 fit();
 mq.addEventListener('change', fit);
 
-async function boot() {
+const host = window.claude?.use ? window.claude : null;
+let opened = null;
+async function boot(kept) {
   const want = new URLSearchParams(location.search).get('demo');
   const live = !want && location.protocol.startsWith('http') && (await connect());
   if (!live) {
-    const saved = want ? null : await restore();
+    const saved = kept?.doc ? loadProject(kept.doc) : want ? null : await restore();
     openDoc(saved || buildDemo(want || 'night-bus'));
-    set({ claude: { ...S.claude } });
   }
-  render(html`<${App} />`, document.getElementById('root'));
+  opened = S.doc;
+  const root = document.getElementById('root');
+  root.textContent = '';
+  render(html`<${App} />`, root);
   locate(S.doc.loop.on ? S.doc.loop.start : 0);
   requestAnimationFrame(() => requestAnimationFrame(zoomFit));
   // inside claude.ai the page can borrow Claude and save files
-  if (window.claude?.use) {
-    window.claude.use('sample').then((s) => {
-      if (s) {
-        setSampler(s);
-        if (!S.phone && innerWidth > 1300) set({ panels: { ...S.panels, claude: true } });
-      }
-    }).catch(() => {});
-    window.claude.use('downloads').then((d) => d && setHost(d)).catch(() => {});
+  if (host) {
+    set({ claude: { ...S.claude, hosted: 'asking' } });
+    setHost(host.use('downloads').catch(() => null));
+    host.use('sample').catch(() => null).then((s) => {
+      set({ claude: { ...S.claude, hosted: s ? 'yes' : 'no' } });
+      if (!s) return;
+      setSampler(s);
+      if (!S.phone && innerWidth > 1300) set({ panels: { ...S.panels, claude: true } });
+    });
   }
 }
-boot();
+// a new version of the hosted page reloads it: take the open project across
+host?.hot?.snapshot?.(() => ({ doc: opened && S.doc !== opened && JSON.stringify(S.doc).length < 4e6 ? S.doc : null }));
+if (host?.hot?.ready) host.hot.ready(boot);
+else boot(host?.hot?.data);
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { DAW: { S, A, set, play, stop, edit } });

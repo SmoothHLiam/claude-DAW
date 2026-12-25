@@ -1,6 +1,6 @@
 // Project, transport, counter, master level.
 import { html, useRef, useEffect, useState } from '../vendor/preact-htm.js';
-import { S, set, use, edit, undo, redo, togglePanel } from '../store.js';
+import { S, set, use, edit, undo, redo, togglePanel, openClaude } from '../store.js';
 import { A, beatNow, toggle, record, rewind, setClick, resetPeaks } from '../audio.js';
 import { Icon } from './icons.js';
 import { Btn, Num, Slider, menuAt, menu, cx, dbToPos, posToDb, volText } from './controls.js';
@@ -98,7 +98,8 @@ export function TopBar() {
       <div class="mst"><${Meter} id="master" color=${tok('i2')} horizontal bars=${2} /><${Slider} width=${96} spec=${VOLN} value=${dbToPos(m.vol)} tip=${`Master ${volText(m.vol)} dB`} onChange=${(p) => { const d = Math.round(posToDb(p) * 10) / 10; edit('master volume', (ed) => { ed.track(m.id).vol = Math.abs(d) < 0.35 ? 0 : d; }, { merge: 'mv' }); }} /></div>
       <${Btn} icon="keys" on=${s.keys} tip="Play from the computer keyboard|⌘K" onClick=${() => set({ keys: s.keys ? null : { x: innerWidth / 2 - 330, y: innerHeight - 300 } })} />
       <${Btn} icon="export" tip="Export audio|⌘E" onClick=${() => set({ dialog: { kind: 'export' } })}>Export</${Btn}>`}
-      <button type="button" class=${cx('btn ask', s.c && 'on', s.busy && 'busy')} aria-pressed=${s.c} data-tip="Make beats and sound effects with Claude|/" onClick=${() => togglePanel('claude')}><${Icon} name="claude" />${!s.phone && 'Claude'}</button>
+      <button type="button" class=${cx('btn ask', s.c && 'on', s.busy && 'busy')} aria-pressed=${s.c} data-tip="Make beats and sound effects with Claude|/" onClick=${() => (S.panels.claude ? togglePanel('claude') : openClaude())}><${Icon} name="claude" />${!s.phone && 'Claude'}</button>
+      <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
     </div>
   </header>`;
 }

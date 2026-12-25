@@ -18,6 +18,7 @@ instrumentation, and compose something new.
 ```
 npm start            window at http://localhost:4848
 npm test             engine, commands, notation, files, MCP and server
+npm run test:window  the window in a real browser (needs Playwright; says so if it's missing)
 npm run calibrate    re-measure loudness after changing any kit, patch, effect or instrument
 npm run build        dist/ for hosting without the local server
 ```

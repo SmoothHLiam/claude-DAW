@@ -2,6 +2,7 @@
 import { S, set, onDoc, remote, openDoc, toast, diffProject } from './store.js';
 import { play, stop, locate, forgetAssets, renderNow } from './audio.js';
 import { say } from './agent.js';
+import { zoomFit } from './ui/view.js';
 import { loadProject } from '../src/core/project.js';
 
 const me = Math.random().toString(36).slice(2);
@@ -42,6 +43,8 @@ let queue = Promise.resolve();
 
 /** Try the local server. Resolves true when there is one. */
 export async function connect() {
+  // only our own server on this machine speaks this protocol
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return false;
   let st;
   try {
     const r = await fetch('/api/state', { signal: AbortSignal.timeout?.(1500) });
@@ -70,12 +73,14 @@ export async function connect() {
     const t = m.touched?.find((id) => S.doc.tracks.some((x) => x.id === id));
     if (t && m.by === 'claude') set({ track: t });
   });
-  es.addEventListener('open', (e) => {
+  es.addEventListener('project', (e) => {
     const m = JSON.parse(e.data);
     if (m.client === me) return;
     stop();
     forgetAssets();
     openDoc(loadProject(m.project), { origin: 'remote' });
+    locate(0);
+    requestAnimationFrame(zoomFit);
     toast(`Opened ${m.project.name}`);
   });
   es.addEventListener('did', (e) => {

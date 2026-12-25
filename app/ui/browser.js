@@ -91,6 +91,6 @@ export function Browser() {
     </div>
     <div class="b-foot">${item
       ? html`<p>${item.desc}</p><div class="row">${canUse && html`<${Btn} onClick=${() => useSound(item.id)} tip="Swap the sound, keep the notes">Use on ${cur.name}</${Btn}>`}<${Btn} onClick=${() => add(item)}>${item.kind === 'effect' ? `Add to ${cur?.name || 'track'}` : item.kind === 'loop' ? 'Add at playhead' : 'New track'}</${Btn}></div>`
-      : html`<p class="quiet">Click to hear it. Drag it onto the timeline, or double-click to use it.</p>`}</div>
+      : html`<p class="quiet">${phone ? 'Tap to hear it. The plus puts it in your project.' : 'Click to hear it. Drag it onto the timeline, or double-click to use it.'}</p>`}</div>
   </aside>`;
 }

@@ -11,6 +11,7 @@
     "daw": "node server/cli.js",
     "mcp": "node server/mcp.js",
     "test": "node --test --test-concurrency=4 test/*.test.js",
+    "test:window": "node test/window.mjs",
     "calibrate": "node tools/calibrate.mjs",
     "build": "node tools/build.mjs"
   }

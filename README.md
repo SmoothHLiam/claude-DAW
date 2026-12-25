@@ -55,4 +55,7 @@ server and the command line. `DESIGN.md` explains the look and the structure.
 
 Your projects are saved in `projects/`, exports in `renders/`.
 
+`npm run build` makes `dist/`, a version of the window for any static host. It runs without the local server and
+keeps your work in the browser. Published on claude.ai, its Claude panel uses the visitor's own Claude.
+
 Archivo typeface: SIL Open Font License. Preact and HTM: MIT and Apache-2.0.

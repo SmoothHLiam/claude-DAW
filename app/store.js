@@ -216,5 +216,10 @@ export function openWindow(track, fx, at) {
   }
 }
 export const closeWindow = (key) => set({ windows: S.windows.filter((w) => w.key !== key) });
+/** Opened on purpose, so the text box may take the keyboard. */
+export function openClaude() {
+  S.wantAsk = true;
+  if (!S.panels.claude) set({ panels: { ...S.panels, claude: true } });
+}
 export const togglePanel = (k) => set({ panels: { ...S.panels, [k]: !S.panels[k] } });
 export const toggleDrawer = (k) => set({ drawer: S.drawer === k ? null : k });
